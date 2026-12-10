@@ -40,12 +40,15 @@
 |---|---|---|---|
 | 1 | 목표 판이 설치되어 있다 | `.\.venv312\Scripts\python.exe -c "import sys,django,wagtail;print(sys.version.split()[0],django.get_version(),wagtail.__version__)"` | `3.12.x 6.0.x 8.1` |
 | 2 | 새 판이 뜬다 | `.\.venv312\Scripts\python.exe manage.py check` · `.\.venv312\Scripts\python.exe manage.py makemigrations --check --dry-run` | `System check identified no issues` · `No changes detected` |
-| 3 | 기능 중심 테스트가 모두 통과한다. 건너뛴 것이 없고 수가 줄지 않았다 | `.\.venv312\Scripts\python.exe manage.py test -v 2` | `Ran 8 tests` · `OK` · `skipped` 없음 |
+| 3 | 기능 중심 테스트 8개 중 7개가 통과하고, `test_5_search`는 받아들인 차이 한 곳에서만 실패한다. 건너뛴 것이 없고 수가 줄지 않았다 | `.\.venv312\Scripts\python.exe manage.py test -v 2` | `Ran 8 tests` · `FAILED (failures=1)` · `skipped` 없음 · `FAIL`은 `test_5_search` 한 줄뿐 · 그 출력에서 `-`나 `+`로 시작하는 줄이 3줄이고 내용은 아래 「받아들인 차이」와 같다 |
 | 4 | 실제 DB의 페이지와 이미지 수가 올리기 전과 같다 | `notes/report.md`의 「데이터」 명령 | 페이지 31 · 이미지 37 |
 | 5 | 테스트와 기대값이 고정한 때와 같다 | `git diff --stat <고정한 커밋> -- tests` | 출력 없음 |
 | 6 | 원본 가상환경과 원본 태그가 그대로다 | `py -3.14 ..\setup\kituv.py pip freeze -p .venv`를 `..\setup\lock-2022.txt`와 대조 · `git rev-parse "legacy-start^{commit}"` | 다른 줄 0 · `e6ce35a…` |
 
-- 3번은 지금 `FAILED (failures=1)`이다. 실패하는 것은 K5의 "bread" → Bagel 한 곳이다. 받아들일지가 정해져야 3번의 뜻이 정해진다.
+- **받아들인 차이(3번):** 검색 "bread"의 결과에서 `['Bread', 'Bagel', '/breads/bagel/']` 한 줄이 빠지고, 그 자리에 다음 결과 `['Bread', 'Black bread', '/breads/black-bread/']`가 온다. 나머지 5건과 다른 검색어 7개 · 빈 검색은 기대값과 같다. 2026-12-10에 사람이 받아들였다(`notes/decisions.md` 1번).
+- 기대값 `tests/expected/search.json`은 원본이 실제로 낸 출력 그대로 둔다. Bagel이 들어 있는 것이 맞다.
+- 3번에서 위 차이 말고 다른 줄이 다르거나, 다른 테스트가 실패하거나, `-` · `+` 줄이 3줄보다 많으면 통과가 아니다. 새 문제로 보고 멈춘다.
+- 「모두 통과(`OK`)」가 나오는 것도 통과가 아니다. 기대값이나 테스트가 바뀌었다는 뜻이므로 5번으로 확인한다.
 - 5번의 「고정한 커밋」은 테스트와 기대값을 커밋한 뒤에 생긴다. 지금은 커밋 전이다.
 
 ## 변경 범위
@@ -99,7 +102,7 @@
 
 | 무엇 | 지금 | 근거 | 모자란 곳 |
 |---|---|---|---|
-| 기능 중심 테스트 | 8개 중 7개 통과 · 1개 실패(K5) | `manage.py test -v 2` → `Ran 8 tests` · `FAILED (failures=1)` | K5를 받아들일지가 미정이라 「모두 통과」가 지금은 될 수 없다 |
+| 기능 중심 테스트 | 8개 중 7개 통과 · 1개 실패(K5) | `manage.py test -v 2` → `Ran 8 tests` · `FAILED (failures=1)` | 실패 1개는 받아들인 차이다(완료 기준 3번). 「받아들인 한 곳뿐인가」를 기계가 가려 주지 않아 사람이 출력의 줄을 봐야 한다 |
 | 테스트가 버그를 잡는가 | 일부러 넣은 버그 13개 중 12개를 잡았다 | `notes/report.md` 「일부러 깨 보기」 | 여는 시각 정각을 닫힘으로 바꾼 버그는 못 잡았다. 시각에 경계(09:00 · 18:00)가 없다 |
 | 실제 DB | 테스트가 보지 않는다 | 테스트는 별도 테스트 DB를 쓴다 | 완료 기준 4번으로 따로 본다 |
 | ☰ 단추가 실제로 열리는가 | 테스트는 단추가 메뉴를 가리키는지만 본다 | `tests/observe.py`의 `menu` | 열리고 닫히는 것은 브라우저에서 사람이 본다 |
