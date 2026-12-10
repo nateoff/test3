@@ -6,11 +6,10 @@ from django.db import models
 
 from modelcluster.fields import ParentalKey
 
-from wagtail.core.fields import StreamField
-from wagtail.admin.edit_handlers import FieldPanel, InlinePanel, StreamFieldPanel
-from wagtail.core.models import Orderable, Page
+from wagtail.fields import StreamField
+from wagtail.admin.panels import FieldPanel, InlinePanel, TitleFieldPanel
+from wagtail.models import Orderable, Page
 from wagtail.search import index
-from wagtail.images.edit_handlers import ImageChooserPanel
 
 from bakerydemo.base.blocks import BaseStreamBlock
 from bakerydemo.locations.choices import DAY_CHOICES
@@ -120,7 +119,7 @@ class LocationsIndexPage(Page):
 
     content_panels = Page.content_panels + [
         FieldPanel('introduction', classname="full"),
-        ImageChooserPanel('image'),
+        FieldPanel('image'),
     ]
 
 
@@ -164,10 +163,10 @@ class LocationPage(Page):
 
     # Fields to show to the editor in the admin view
     content_panels = [
-        FieldPanel('title', classname="full"),
+        TitleFieldPanel('title', classname="full"),
         FieldPanel('introduction', classname="full"),
-        ImageChooserPanel('image'),
-        StreamFieldPanel('body'),
+        FieldPanel('image'),
+        FieldPanel('body'),
         FieldPanel('address', classname="full"),
         FieldPanel('lat_long'),
         InlinePanel('hours_of_operation', label="Hours of Operation"),
