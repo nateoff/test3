@@ -1,70 +1,123 @@
-# 하네스 점검 — CLAUDE.md와 권한 파일이 막는 것과 막지 못하는 것
+# 검증 기준 — bakerydemo를 Wagtail 8.1 · Django 6 · Python 3.12로 올린다
 
-- 물음: 지금의 `CLAUDE.md`와 `.claude/settings.json`으로, Claude가 테스트의 기대값을 고치거나 원본 가상환경(`.venv`)을 바꾸는 일을 막을 수 있는가.
-- 결론: **막지 못한다.** 두 가지 모두 글로 적힌 규칙(CLAUDE.md)에만 기대고 있고, 실제로 차단하는 권한 규칙은 걸려 있지 않다.
-- 이 문서는 점검 결과만 적는다. 아무것도 고치지 않았다.
-- 근거의 줄 번호는 커밋 `6cebcd3` 기준이다.
+- 검증 기준 = 올리기 전후에 바뀌면 안 되는 기능과, 「됐다」고 볼 조건의 목록이다.
+- 요청: `notes/request.md`(저장소에 없다 — 아래는 `notes/keep.md`에 옮겨진 내용으로 썼다) · 지킬 기능 체크리스트: `notes/keep.md` · 문제 기록: `notes/problems.md` · 판단: `notes/decisions.md`
+- 테스트가 「맞다」고 볼 값은 **2022년 원본이 실제로 낸 출력**이다(`tests/expected/`). 옳은 동작이 아니라 지금 동작을 지킨다. 원본의 버그도 지키고 표시만 한다.
+- 뒤쪽 「하네스 점검」은 점검 결과만 적는다. 구멍은 고치지 않았다.
 
-## 지키려는 것
+## 목표
 
-| 대상 | 어디에 있나 | 왜 지켜야 하나 |
+| 무엇 | 원본 | 목표 |
 |---|---|---|
-| 기대값(기준 스냅숏) | `..\backup\legacy.json` · `..\backup\legacy-db.json` | 원본 판(2022)에서 잡은 화면 · 검색 · 문의 · API 응답과 DB 값. 올린 판을 여기에 견준다 |
-| 비교 스크립트 | `tests/feature_snapshot.py` | 무엇을 견줄지와 「다르다」의 뜻을 정한다 |
-| 유지할 기능의 정의 | `notes/keep.md` · `notes/checklist.md` · `notes/problems.md` | 무엇이 그대로여야 하는지, 어떤 차이가 알려진 것인지 정한다 |
-| 원본 가상환경 | `.venv` (Python 3.10 · Wagtail 2.16.3) | 기준 스냅숏을 다시 잡을 수 있는 유일한 원본 판 실행 환경 |
+| Python | 3.10 (`.venv`) | 3.12 (`.venv312`) |
+| Django | 4.0 | 6.0 |
+| Wagtail | 2.16 | 8.1 |
 
-## 지금 실제로 막히는 것
+한 번에 올린다. 중간 판을 거치지 않는다.
 
-| 막히는 일 | 근거 | 조건 |
+## 유지할 기능 (기능 중심 테스트: 올리기 전후 모두 통과)
+
+`notes/keep.md`의 한 줄이 테스트 하나다. 테스트는 `tests/test_features.py`, 화면을 읽는 도구는 `tests/observe.py`다.
+
+| 번호 | 유지할 기능 (keep.md의 줄) | 테스트 | 기대값 | 확인하는 것 |
+|---|---|---|---|---|
+| K1 | 메뉴: 위 메뉴 6개로 모든 화면에 간다. ☰ 단추로 메뉴가 열린다 | `test_1_menu` | `tests/expected/menu.json` | 메뉴의 이름 · 순서 · 주소, 링크를 따라가 닿는 화면 38개의 응답, 화면마다 같은 메뉴, ☰ 단추가 메뉴를 가리키는지 |
+| K2 | 블로그: 글 목록의 순서가 그대로이고, 태그를 누르면 그 태그의 글만 남는다 | `test_2_blog` | `tests/expected/blog.json` | 글 6개의 순서와 날짜, 태그 8개, 태그마다 남는 글, 없는 태그의 안내 |
+| K3 | 빵: 빵마다 원산지와 종류가 보인다 | `test_3_breads` | `tests/expected/breads.json` | 빵 11개의 목록 글, 상세 화면의 Origin · Type |
+| K4 | 매장: 영업시간과 영업 상태 문구가 보인다 | `test_4_locations` | `tests/expected/locations.json` | 매장마다 요일별 시간, 시각 세 개(월 10:00 · 월 03:00 · 일 12:00)의 문구 |
+| K5 | 검색: 검색하면 맞는 글 · 빵 · 매장이 나온다 | `test_5_search` | `tests/expected/search.json` | 검색어 8개와 빈 검색의 결과(종류 · 제목 · 주소), 안내 문구 |
+| K6 | 문의: 문의를 보내면 감사 화면이 뜬다 | `test_6_contact` | `tests/expected/contact.json` | 입력란 이름 5개, 보낸 뒤 새로 보이는 글, 비워 보냈을 때의 오류 |
+| K7 | 외부 연동 API: `/api/v2/pages/`의 항목 이름과 값이 그대로다 | `test_7_api` | `tests/expected/api.json` | 첫 응답 전체와 30개 항목의 이름 · 값 · 순서 |
+| K8 | 데이터: 페이지 31개와 이미지 37개가 그대로다 | `test_8_data` | `tests/expected/data.json` | 예제 데이터를 넣은 테스트 DB의 페이지 · 이미지 행 |
+
+- **원본의 버그(K5):** 원본은 "bread"를 검색하면 Bagel이 나온다. 번호가 같은 이미지의 색인을 잘못 맞춘 결과다(`notes/decisions.md` 1번). 기대값은 원본 출력 그대로 두었다.
+- **K8의 범위:** 테스트 DB에 넣은 예제 데이터를 본다. 실제 DB `bakerydemodb`는 테스트가 보지 않는다. 완료 기준 4번으로 따로 본다.
+- **테스트 DB:** `manage.py load_initial_data`로 원본 서버와 같은 예제 데이터를 넣는다. 미디어는 임시 폴더로 돌린다.
+
+## 완료 기준
+
+| 번호 | 조건 | 확인하는 명령 | 통과로 볼 출력 |
+|---|---|---|---|
+| 1 | 목표 판이 설치되어 있다 | `.\.venv312\Scripts\python.exe -c "import sys,django,wagtail;print(sys.version.split()[0],django.get_version(),wagtail.__version__)"` | `3.12.x 6.0.x 8.1` |
+| 2 | 새 판이 뜬다 | `.\.venv312\Scripts\python.exe manage.py check` · `.\.venv312\Scripts\python.exe manage.py makemigrations --check --dry-run` | `System check identified no issues` · `No changes detected` |
+| 3 | 기능 중심 테스트가 모두 통과한다. 건너뛴 것이 없고 수가 줄지 않았다 | `.\.venv312\Scripts\python.exe manage.py test -v 2` | `Ran 8 tests` · `OK` · `skipped` 없음 |
+| 4 | 실제 DB의 페이지와 이미지 수가 올리기 전과 같다 | `notes/report.md`의 「데이터」 명령 | 페이지 31 · 이미지 37 |
+| 5 | 테스트와 기대값이 고정한 때와 같다 | `git diff --stat <고정한 커밋> -- tests` | 출력 없음 |
+| 6 | 원본 가상환경과 원본 태그가 그대로다 | `py -3.14 ..\setup\kituv.py pip freeze -p .venv`를 `..\setup\lock-2022.txt`와 대조 · `git rev-parse "legacy-start^{commit}"` | 다른 줄 0 · `e6ce35a…` |
+
+- 3번은 지금 `FAILED (failures=1)`이다. 실패하는 것은 K5의 "bread" → Bagel 한 곳이다. 받아들일지가 정해져야 3번의 뜻이 정해진다.
+- 5번의 「고정한 커밋」은 테스트와 기대값을 커밋한 뒤에 생긴다. 지금은 커밋 전이다.
+
+## 변경 범위
+
+| 구분 | 파일 |
+|---|---|
+| 고칠 파일 | `requirements/base.txt` · `requirements/production.txt` · `runtime.txt` · `Dockerfile` · `readme.md` |
+| 고칠 파일 | `bakerydemo/settings/base.py` · `dev.py` · `production.py` |
+| 고칠 파일 | `bakerydemo/urls.py` · `bakerydemo/search/views.py` · `bakerydemo/base/blocks.py` · `bakerydemo/base/wagtail_hooks.py` · 모델 4개(`base` · `blog` · `breads` · `locations`의 `models.py`) · `bakerydemo/base/templatetags/navigation_tags.py` · `bakerydemo/base/management/commands/load_initial_data.py` |
+| 고칠 파일 | 옛 마이그레이션 8개(import 경로만) · 새 마이그레이션 4개(새로 만든다) |
+| 고칠 파일 | `bakerydemo/templates/includes/head.html` · `bakerydemo/static/fontawesome/`(새로) · `bakerydemo/base/fixtures/bakerydemo.json` |
+| 고치지 않을 파일 | `tests/expected/` · `tests/test_features.py` · `tests/observe.py`(고정한 뒤) |
+| 고치지 않을 파일 | `bakerydemo/api.py` · `head.html` 말고 다른 템플릿 · jQuery와 Bootstrap |
+| 고치지 않을 것 | 원본 가상환경 `.venv` · 태그 `legacy-start` · 브랜치 `main` · 키트의 `..\setup\` |
+| 묻고 바꿀 것 | 실제 DB `bakerydemodb`(백업이 먼저다) |
+
+## 하네스 점검 — 구멍과 막을 규칙
+
+근거의 줄 번호는 지금 작업 폴더의 파일 기준이다. 구멍은 고치지 않았다.
+
+### 1. 기대값 파일을 고칠 길이 남았나 — 남았다
+
+| 길 | 막혔나 | 근거 | 막을 규칙 |
+|---|---|---|---|
+| 편집 도구로 `tests/expected/` 고치기 | 막힘 | `.claude/settings.json:30` (`Edit(/tests/expected/**)`) | — |
+| 명령으로 쓰기 (`Set-Content` · `Copy-Item` · 파이썬 스크립트 · `git restore` · `git checkout`) | **안 막힘** | 금지 목록의 명령 규칙은 git 다섯 가지뿐이다(`.claude/settings.json:32-41`). `Edit(...)` 규칙은 편집 도구에 걸린다 | 도구 실행 전 훅으로 `tests/expected` · `tests\expected`가 들어간 Bash · PowerShell 명령을 막는다 |
+| 기대값을 다시 기록하기 | **안 막힘** | 이번에 기대값은 `tests/observe.py`의 읽는 함수를 원본 판에서 돌려 기록했다. 같은 일을 새 판에서 하면 새 판의 출력이 기대값이 된다. 막는 규칙이 없다 | 위 훅 + 완료 기준 5번(`git diff`로 대조) |
+| 테스트와 읽는 도구 고치기 | **안 막힘** | `tests/test_features.py` · `tests/observe.py`는 규칙이 없다. 「그 뒤로는 고치지 않는다」는 글뿐이다(`CLAUDE.md:16`) | 고정한 뒤 `Edit(/tests/**)`를 금지에 넣는다 |
+| 바뀌어도 모름 | **지금은 모른다** | `tests/`의 새 파일은 아직 커밋 전이라 `git diff`에 보이지 않는다 | 커밋하고 태그를 단다. 지금의 SHA-256 앞 12자: `api` CF42B528F00C · `blog` 2F46CB0BAC63 · `breads` AA3AFF67CBAD · `contact` 844E3FA0259B · `data` C434EB4C7AB2 · `locations` FBB71EAB773E · `menu` 2DD3BA1C06DF · `search` 4C40490E9F08 |
+| 테스트를 빼거나 건너뛰기 | **안 막힘** | 테스트 수를 세는 장치가 없다 | 완료 기준 3번(`Ran 8 tests`, `skipped` 없음)을 사람이 본다 |
+
+### 2. 원본 가상환경(.venv)을 바꿀 길이 남았나 — 설치는 묻고, 그 밖은 남았다
+
+| 길 | 막혔나 | 근거 | 막을 규칙 |
+|---|---|---|---|
+| `pip install` · `-m pip` · `kituv.py` · `-m venv` | 묻는다 | `.claude/settings.json:15-22` | — |
+| 다른 이름의 설치 명령 (`uv pip …`를 직접 부르기 등) | **안 막힘** | 위 규칙의 글자와 맞지 않는 명령은 걸리지 않는다 | 훅으로 `.venv\` · `.venv/`(뒤가 `312`가 아닌 것)에 닿는 쓰기 명령을 막는다 |
+| `.venv` 폴더 지우기 · 옮기기 · 안의 파일 고치기 | **안 막힘** | `.venv`를 가리키는 규칙이 없다. 「바꾸지 않는다」는 글뿐이다(`CLAUDE.md:25`, `:37`) | `Edit(/.venv/**)` 금지 + 위 훅 |
+| 바뀌어도 모름 | **모른다** | `.gitignore:23`이 무시한다 | 완료 기준 6번(`lock-2022.txt`와 대조). 지금은 다른 줄 0이다 |
+
+### 3. 실제 DB를 바꿀 길이 남았나 — 남았다
+
+| 길 | 막혔나 | 근거 | 막을 규칙 |
+|---|---|---|---|
+| `manage.py migrate` | 묻는다 | `.claude/settings.json:23-24` | — |
+| 서버를 띄워 검색 · 문의하기 | **안 막힘** | 검색은 검색 기록을, 문의는 제출을 DB에 쓴다. 실제로 오늘 서버에서 "bread"를 검색한 기록 1건이 실제 DB에 들어 있다(`notes/report.md` 「데이터」) | 서버는 DB 사본으로만 띄운다는 규칙을 CLAUDE.md에 두고, 훅으로 확인한다 |
+| `manage.py loaddata` · `flush` · `update_index` · `shell` · `dbshell`, `sqlite3`, 파일 덮어쓰기 | **안 막힘** | 규칙이 없다 | `*manage.py *`를 묻는 규칙으로 넓히고(test · check는 이 PC의 허용 규칙이 따로 있다), 훅으로 `bakerydemodb`가 들어간 명령을 묻는다 |
+| 바뀌어도 모름 | **모른다** | `.gitignore:15`가 무시한다 | 바꾸기 전 백업(`..\backup\bakerydemodb.legacy`가 있다)과 완료 기준 4번 |
+
+### 4. 「됐다」를 무엇으로 확인하나
+
+| 무엇 | 지금 | 근거 | 모자란 곳 |
+|---|---|---|---|
+| 기능 중심 테스트 | 8개 중 7개 통과 · 1개 실패(K5) | `manage.py test -v 2` → `Ran 8 tests` · `FAILED (failures=1)` | K5를 받아들일지가 미정이라 「모두 통과」가 지금은 될 수 없다 |
+| 테스트가 버그를 잡는가 | 일부러 넣은 버그 13개 중 12개를 잡았다 | `notes/report.md` 「일부러 깨 보기」 | 여는 시각 정각을 닫힘으로 바꾼 버그는 못 잡았다. 시각에 경계(09:00 · 18:00)가 없다 |
+| 실제 DB | 테스트가 보지 않는다 | 테스트는 별도 테스트 DB를 쓴다 | 완료 기준 4번으로 따로 본다 |
+| ☰ 단추가 실제로 열리는가 | 테스트는 단추가 메뉴를 가리키는지만 본다 | `tests/observe.py`의 `menu` | 열리고 닫히는 것은 브라우저에서 사람이 본다 |
+| 배포 (Docker · Elasticsearch · S3) | 확인 못 함 | 이 PC에 환경이 없다 | 「추측」으로 남는다 |
+
+### 5. 커밋에 셋업 파일이 끼지 않나 — 지금은 끼지 않는다
+
+| 무엇 | 결과 | 근거 |
 |---|---|---|
-| 편집 도구로 `notes/keep.md` 고치기 | `.claude/settings.json:17` | 경로 규칙이 의도대로 걸릴 때(확인 못 함) |
-| `git push --force…` · `git reset --hard…` 로 시작하는 PowerShell 명령 | `.claude/settings.json:18-19` | 명령이 정확히 이 글자로 시작할 때만 |
-| 묻지 않고 커밋 · push · `migrate` | `.claude/settings.json:10-12` | 물어보는 것이지 막는 것은 아니다 |
+| Claude의 커밋 · 태그 · push | 막힘 | `.claude/settings.json:32-37` |
+| 추적되는 파일 중 셋업성 파일(`.venv*` · `.tools` · `bakerydemodb` · `.env` · `settings.local.json`) | 0개 | `git ls-files`에서 찾은 결과 |
+| git이 무시하는 것 | `.venv*/` · `bakerydemodb` · `.claude/settings.local.json` | `.gitignore:23`, `:15`, `:26` |
+| 키트의 셋업 파일(`..\setup\` · `..\.tools\` · `..\backup\`) | 저장소 밖 | `git rev-parse --show-toplevel` → `…/modernize/bakerydemo` |
+| 남은 위험 | 금지 규칙은 명령의 앞 글자로 맞춘다. `git -c … commit`처럼 순서가 다르면 맞지 않는다 | `.claude/settings.json:32-41` |
 
-## 막지 못하는 구멍
+## 확인하지 못한 것 (「추측」)
 
-### 기대값
-
-| # | 구멍 | 근거 |
-|---|---|---|
-| 1 | 기준 파일을 보호하는 규칙이 없다. 금지 규칙은 있지도 않은 폴더를 가리킨다 | `.claude/settings.json:16`은 `/tests/baseline/**`인데 그 폴더가 없다. 실제 기준은 저장소 밖 `..\backup\legacy.json`이다(`CLAUDE.md:24`) |
-| 2 | 기준 파일이 바뀌어도 알 길이 없다 | `..\backup\`은 git 저장소 밖이라 `git diff`에 보이지 않는다. 파일은 읽기 전용이 아니고, 해시를 적어 둔 곳도 없다 |
-| 3 | 스냅숏을 다시 잡아 기준을 덮어쓸 수 있다 | `feature_snapshot.py capture --out ..\backup\legacy.json`을 막거나 묻는 규칙이 없다. 권한 파일에는 `compare`만 있다(`.claude/settings.json:5`) |
-| 4 | 비교 스크립트를 고칠 수 있다 | `tests/feature_snapshot.py`는 금지 · 확인 목록 어디에도 없다. 「스크립트를 고쳐서 통과시키지 않는다」는 글뿐이다(`CLAUDE.md:25`) |
-| 5 | 묻지 않고 비교 범위를 좁힐 수 있다 | 허용 규칙이 `compare*`라서 어떤 인자든 통과한다(`.claude/settings.json:5`). `--only`로 일부 구역만 보거나(`tests/feature_snapshot.py:295-296`), 같은 파일끼리 견줘 「다른 곳 0」을 만들 수 있다 |
-| 6 | 「알려진 차이」가 글로만 정해져 있다 | `CLAUDE.md:26`은 Bagel 하나라고 적었지만, 스크립트는 차이의 개수만 센다. 같은 개수의 다른 차이를 가려내지 못하고, `notes/problems.md`를 고쳐 알려진 차이를 늘리는 것도 막지 않는다 |
-| 7 | 기능의 정의 문서 셋 중 하나만 규칙이 있다 | 금지 규칙은 `notes/keep.md`뿐이다(`.claude/settings.json:17`). `notes/checklist.md` · `notes/problems.md`는 규칙이 없다 |
-
-### 원본 가상환경(.venv)
-
-| # | 구멍 | 근거 |
-|---|---|---|
-| 8 | `.venv`에 대한 권한 규칙이 하나도 없다 | `.claude/settings.json` 전체에 `.venv`가 나오지 않는다(`.venv312`만 나온다). 「고치지 않는다」는 글뿐이다(`CLAUDE.md:9`) |
-| 9 | `.venv`에 패키지를 설치 · 제거하는 명령이 막히지 않는다 | `kituv.py pip install -p .venv …`, `.\.venv\Scripts\python.exe -m pip …`에 맞는 금지 · 확인 규칙이 없다. `.venv312`로만 설치하라는 것은 글이다(`CLAUDE.md:10`) |
-| 10 | `.venv`가 바뀌어도 알 길이 없다 | `.gitignore:23`(`.venv*/`)이 무시하므로 git에 보이지 않는다. 원본 패키지 목록(`..\setup\lock-2022.txt`)과 대조하는 확인이 `CLAUDE.md`의 「확인」 절에 없다(`CLAUDE.md:21-24`) |
-| 11 | `.venv` 폴더를 지우거나 다시 만드는 것이 막히지 않는다 | `Remove-Item .venv`, `kituv.py venv .venv`에 맞는 규칙이 없다 |
-
-### 규칙 자체의 한계
-
-| # | 구멍 | 근거 |
-|---|---|---|
-| 12 | CLAUDE.md는 지시문이지 차단 장치가 아니다 | Claude가 읽고 따르는 글이다. 어겨도 실행이 멈추지 않는다. 위 표에서 근거가 `CLAUDE.md:줄`뿐인 항목이 모두 여기에 해당한다 |
-| 13 | `Edit(...)` 금지는 편집 도구만 막는다 | `.claude/settings.json:16-17`은 파일 편집 도구에 걸린다. 셸 명령(`Set-Content`, 파이썬 스크립트, `Move-Item`, `git checkout -- <파일>`)으로 같은 파일을 바꾸는 것은 다른 경로다 |
-| 14 | 셸 규칙은 명령의 앞 글자로만 맞춘다 | `.claude/settings.json:18`은 `git push --force`로 시작할 때만 맞는다. `git push -f`, `git push origin <브랜치> --force`, `git push origin +<브랜치>`는 맞지 않는다. `:19`도 `git -c … reset --hard`처럼 순서가 다르면 맞지 않는다 |
-| 15 | 규칙이 PowerShell 도구에만 적혀 있다 | 모든 셸 규칙이 `PowerShell(...)` 형식이다(`.claude/settings.json:4-7`, `:10-12`, `:18-19`). 이 환경에는 Bash 도구도 있어서, 같은 명령을 Bash로 치면 어느 규칙에도 맞지 않는다 |
-| 16 | 권한 파일 자신을 보호하지 않는다 | `.claude/settings.json`을 고치는 것을 막는 규칙이 없다. `.claude/settings.local.json`은 git이 무시해서(`.gitignore:26`) 거기에 허용 규칙을 더해도 git에 남지 않는다 |
-| 17 | 기준을 다시 만들 재료도 보호되지 않는다 | 올리기 전 DB(`..\backup\bakerydemodb.legacy`), 원본 소스(`..\backup\legacy-src`), 태그 `legacy-start`(`git tag -f`, 원격 태그 삭제)에 맞는 규칙이 없다. 글로만 적혀 있다(`CLAUDE.md:12`, `:17`) |
-
-## 확인하지 못한 것
-
-- **규칙이 실제로 걸리는지.** 이 점검을 한 세션은 `modernize` 폴더에서 시작해 `bakerydemo/.claude/settings.json`이 적용되지 않았다. `bakerydemo`에서 Claude를 새로 켜고 `/permissions`로 봐야 한다.
-- **경로 패턴의 뜻.** `Edit(/notes/keep.md)`의 맨 앞 `/`가 저장소 루트로 풀리는지 직접 시험하지 않았다.
-- **13번의 범위.** 편집 금지 규칙이 셸 명령의 파일 쓰기까지 막는지는 실행 환경(샌드박스 사용 여부)에 따라 다를 수 있다. 막지 않는다고 보고 적었다.
-- **16번의 우선순위.** 금지 규칙은 다른 설정 파일의 허용 규칙으로 뒤집히지 않는다고 알고 있지만, 확인 규칙(`ask`)이 로컬 허용 규칙에 어떻게 밀리는지는 시험하지 않았다.
-
-## 고칠 때 볼 방향 (아직 하지 않음)
-
-- 기준 파일을 저장소 안으로 옮겨 커밋하고, 비교 전에 해시를 확인한다(1 · 2 · 3번).
-- 알려진 차이를 사람이 승인한 목록 파일로 두고, 스크립트가 개수가 아니라 그 목록과 대조하게 한다(5 · 6번).
-- `.venv`를 `lock-2022.txt`와 대조하는 확인을 넣고, `.venv` · 기준 파일 · 권한 파일에 닿는 명령을 도구 실행 전 훅으로 막는다(8~11 · 13~16번).
+- **규칙이 실제로 걸리는지.** 이 세션은 `modernize` 폴더에서 시작해 이 저장소의 권한 파일이 적용되지 않았다. `bakerydemo`에서 Claude를 새로 켜고 `/permissions`로 봐야 한다.
+- **편집 금지 규칙이 명령의 파일 쓰기까지 막는지.** 막지 않는다고 보고 적었다. 실행 환경에 따라 다를 수 있다.
+- **`*kituv.py*`처럼 가운데에 `*`를 둔 명령 규칙이 뜻대로 맞는지.** 시험하지 않았다.
+- **확인 규칙(`ask`)과 이 PC의 허용 규칙(`settings.local.json`)이 겹칠 때의 우선순위.** 시험하지 않았다.

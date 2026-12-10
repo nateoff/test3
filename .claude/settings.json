@@ -1,22 +1,44 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(.\\.venv312\\Scripts\\python.exe manage.py check*)",
-      "PowerShell(.\\.venv312\\Scripts\\python.exe tests\\feature_snapshot.py compare*)",
+      "Bash(git status*)",
       "PowerShell(git status*)",
-      "PowerShell(git diff*)"
+      "Bash(git diff*)",
+      "PowerShell(git diff*)",
+      "Bash(git log*)",
+      "PowerShell(git log*)",
+      "Bash(git show*)",
+      "PowerShell(git show*)",
+      "Edit(/notes/**)"
     ],
     "ask": [
-      "PowerShell(git commit*)",
-      "PowerShell(git push*)",
-      "PowerShell(.\\.venv312\\Scripts\\python.exe manage.py migrate*)",
+      "Bash(pip install*)",
+      "PowerShell(pip install*)",
+      "Bash(*-m pip *)",
+      "PowerShell(*-m pip *)",
+      "Bash(*kituv.py*)",
+      "PowerShell(*kituv.py*)",
+      "Bash(*-m venv*)",
+      "PowerShell(*-m venv*)",
+      "Bash(*manage.py migrate*)",
+      "PowerShell(*manage.py migrate*)",
+      "Edit(/requirements/**)",
+      "Edit(/.claude/**)",
       "Edit(/bakerydemo/**/migrations/**)"
     ],
     "deny": [
-      "Edit(/tests/baseline/**)",
+      "Edit(/tests/expected/**)",
       "Edit(/notes/keep.md)",
-      "PowerShell(git push --force*)",
-      "PowerShell(git reset --hard*)"
+      "Bash(git commit*)",
+      "PowerShell(git commit*)",
+      "Bash(git tag*)",
+      "PowerShell(git tag*)",
+      "Bash(git push*)",
+      "PowerShell(git push*)",
+      "Bash(git reset --hard*)",
+      "PowerShell(git reset --hard*)",
+      "Bash(git clean*)",
+      "PowerShell(git clean*)"
     ]
   }
 }

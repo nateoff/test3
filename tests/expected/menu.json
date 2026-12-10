@@ -1,0 +1,237 @@
+{
+ "menu": [
+  [
+   "Breads",
+   "/breads/"
+  ],
+  [
+   "Locations",
+   "/locations/"
+  ],
+  [
+   "Blog",
+   "/blog/"
+  ],
+  [
+   "Gallery",
+   "/gallery/"
+  ],
+  [
+   "Contact Us",
+   "/contact-us/"
+  ],
+  [
+   "About",
+   "/about/"
+  ]
+ ],
+ "menu_button_opens": "#main-navigation",
+ "menu_destinations": {
+  "/about/": 200,
+  "/blog/": 200,
+  "/breads/": 200,
+  "/contact-us/": 200,
+  "/gallery/": 200,
+  "/locations/": 200
+ },
+ "menu_names": [
+  "Breads",
+  "Locations",
+  "Blog",
+  "Gallery",
+  "Contact Us",
+  "About"
+ ],
+ "screens": {
+  "/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/about/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/bread-circuses/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/desserts-benefits/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/icelandic-baking/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/joy-baking-soda/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/sliced-bread/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/baking": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/dessert": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/fermentation": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/fire": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/grain": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/sandwich": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/soda": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/tags/yeast": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/blog/wild-yeast/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/anadama-bread/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/anpan/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/appam-hoppers/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/arepa/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/bagel/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/baguette-french-stick-french-bread/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/bammy/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/bazin/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/bhakri/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/black-bread/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/breads/bolani/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/contact-us/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/gallery/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/akranes/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/hofn/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/london/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/new-york/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/reykjavik/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  },
+  "/locations/wellington/": {
+   "has_menu_button": true,
+   "menu_same_as_home": true,
+   "status": 200
+  }
+ }
+}
