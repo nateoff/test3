@@ -1,0 +1,111 @@
+{
+ "(빈 검색)": {
+  "results": [],
+  "says_no_results": false,
+  "says_nothing_searched": true,
+  "status": 200
+ },
+ "bakery": {
+  "results": [
+   [
+    "Blog post:",
+    "Desserts with Benefits",
+    "/blog/desserts-benefits/"
+   ]
+  ],
+  "says_no_results": false,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "blog": {
+  "results": [],
+  "says_no_results": true,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "bread": {
+  "results": [
+   [
+    "Bread",
+    "Bagel",
+    "/breads/bagel/"
+   ],
+   [
+    "Bread",
+    "Black bread",
+    "/breads/black-bread/"
+   ],
+   [
+    "Blog post:",
+    "Bread and Circuses",
+    "/blog/bread-circuses/"
+   ],
+   [
+    "Blog post:",
+    "The Great Icelandic Baking Show",
+    "/blog/icelandic-baking/"
+   ],
+   [
+    "Blog post:",
+    "The Joy of (Baking) Soda",
+    "/blog/joy-baking-soda/"
+   ],
+   [
+    "Blog post:",
+    "The Greatest Thing Since Sliced Bread",
+    "/blog/sliced-bread/"
+   ]
+  ],
+  "says_no_results": false,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "flour": {
+  "results": [
+   [
+    "Blog post:",
+    "The Greatest Thing Since Sliced Bread",
+    "/blog/sliced-bread/"
+   ]
+  ],
+  "says_no_results": false,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "reykjavik": {
+  "results": [
+   [
+    "Location:",
+    "Reykjavik",
+    "/locations/reykjavik/"
+   ]
+  ],
+  "says_no_results": false,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "sourdough": {
+  "results": [
+   [
+    "Blog post:",
+    "The Greatest Thing Since Sliced Bread",
+    "/blog/sliced-bread/"
+   ]
+  ],
+  "says_no_results": false,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "wagtail": {
+  "results": [],
+  "says_no_results": true,
+  "says_nothing_searched": false,
+  "status": 200
+ },
+ "zzzznothing": {
+  "results": [],
+  "says_no_results": true,
+  "says_nothing_searched": false,
+  "status": 200
+ }
+}

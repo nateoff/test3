@@ -1,0 +1,31 @@
+{
+ "after_sending": {
+  "form_still_shown": false,
+  "shows": [
+   "Thanks!",
+   "We've received your message and will get back to you shortly."
+  ],
+  "status": 200
+ },
+ "after_sending_empty": {
+  "form_still_shown": true,
+  "shows": [
+   "This field is required."
+  ],
+  "status": 200
+ },
+ "fields": [
+  "body",
+  "purpose",
+  "subject",
+  "your_email",
+  "your_name"
+ ],
+ "labels": [
+  "Subject",
+  "Your Name",
+  "Your Email",
+  "Purpose",
+  "Body"
+ ]
+}

@@ -30,8 +30,8 @@ ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(';')
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# BASE_URL required for notification emails
-BASE_URL = 'http://localhost:8000'
+# WAGTAILADMIN_BASE_URL required for notification emails
+WAGTAILADMIN_BASE_URL = 'http://localhost:8000'
 
 db_from_env = dj_database_url.config(conn_max_age=500)
 DATABASES['default'].update(db_from_env)
@@ -48,25 +48,26 @@ CACHES = {'default': django_cache_url.config()}
 ELASTICSEARCH_ENDPOINT = os.getenv('ELASTICSEARCH_ENDPOINT', '')
 
 if ELASTICSEARCH_ENDPOINT:
-    from elasticsearch import RequestsHttpConnection
+    # The Elasticsearch 5 backend was removed in Wagtail 6.0; this uses the Elasticsearch 8 backend
+    # (elasticsearch-py 8: `scheme` replaces `use_ssl`, and the requests node replaces RequestsHttpConnection).
     WAGTAILSEARCH_BACKENDS = {
         'default': {
-            'BACKEND': 'wagtail.search.backends.elasticsearch5',
+            'BACKEND': 'wagtail.search.backends.elasticsearch8',
             'HOSTS': [{
                 'host': ELASTICSEARCH_ENDPOINT,
                 'port': int(os.getenv('ELASTICSEARCH_PORT', '9200')),
-                'use_ssl': os.getenv('ELASTICSEARCH_USE_SSL', 'off') == 'on',
-                'verify_certs': os.getenv('ELASTICSEARCH_VERIFY_CERTS', 'off') == 'on',
+                'scheme': 'https' if os.getenv('ELASTICSEARCH_USE_SSL', 'off') == 'on' else 'http',
             }],
             'OPTIONS': {
-                'connection_class': RequestsHttpConnection,
+                'verify_certs': os.getenv('ELASTICSEARCH_VERIFY_CERTS', 'off') == 'on',
+                'node_class': 'requests',
             },
         }
     }
 
     if AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY:
         from aws_requests_auth.aws_auth import AWSRequestsAuth
-        WAGTAILSEARCH_BACKENDS['default']['HOSTS'][0]['http_auth'] = AWSRequestsAuth(
+        WAGTAILSEARCH_BACKENDS['default']['OPTIONS']['http_auth'] = AWSRequestsAuth(
             aws_access_key=AWS_ACCESS_KEY_ID,
             aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
             aws_token=os.getenv('AWS_SESSION_TOKEN', ''),
@@ -79,7 +80,7 @@ if ELASTICSEARCH_ENDPOINT:
         # https://boto3.amazonaws.com/v1/documentation/api/latest/guide/configuration.html#configuring-credentials
         # This may be useful if your credentials are obtained via EC2 instance meta data.
         from aws_requests_auth.boto_utils import BotoAWSRequestsAuth
-        WAGTAILSEARCH_BACKENDS['default']['HOSTS'][0]['http_auth'] = BotoAWSRequestsAuth(
+        WAGTAILSEARCH_BACKENDS['default']['OPTIONS']['http_auth'] = BotoAWSRequestsAuth(
             aws_host=ELASTICSEARCH_ENDPOINT,
             aws_region=AWS_REGION,
             aws_service='es',
@@ -89,7 +90,11 @@ if ELASTICSEARCH_ENDPOINT:
 # https://warehouse.python.org/project/whitenoise/
 
 MIDDLEWARE.append('whitenoise.middleware.WhiteNoiseMiddleware')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# STATICFILES_STORAGE and DEFAULT_FILE_STORAGE were removed in Django 5.1 in favour of STORAGES
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 if 'AWS_STORAGE_BUCKET_NAME' in os.environ:
     AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
@@ -98,7 +103,7 @@ if 'AWS_STORAGE_BUCKET_NAME' in os.environ:
 
     INSTALLED_APPS.append('storages')
     MEDIA_URL = "https://%s/" % AWS_S3_CUSTOM_DOMAIN
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    STORAGES['default'] = {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage'}
 
 if 'GS_BUCKET_NAME' in os.environ:
     GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME')
@@ -107,7 +112,7 @@ if 'GS_BUCKET_NAME' in os.environ:
     GS_AUTO_CREATE_BUCKET = True
 
     INSTALLED_APPS.append('storages')
-    DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+    STORAGES['default'] = {'BACKEND': 'storages.backends.gcloud.GoogleCloudStorage'}
 
 LOGGING = {
     'version': 1,
