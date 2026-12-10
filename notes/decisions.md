@@ -62,6 +62,56 @@
 
 **화면 코드** — `bakerydemo/search/views.py:27-37`(`legacy-start`)은 블로그 · 빵 · 매장 모델마다 `.search()`를 부르고 번호를 합친다. 이 코드는 두 판에서 같고, 차이는 `.search()` 안쪽(위 백엔드)에서 생긴다.
 
+### 근본 원인 — 실제로 돌려 확인한 것 (2026-12-10)
+
+근본 원인은 **원본 판의 SQLite 검색 백엔드가 색인을 찾을 때 모델 종류를 거르지 않는 결함**이다. bakerydemo의 코드 문제가 아니다.
+
+원인의 사슬:
+
+1. 페이지 · 이미지 · 문서의 색인 항목이 모두 `wagtailsearch_indexentry` 한 표에 들어가고, 항목은 (모델 종류, 번호)로 구분된다.
+2. 원본 판은 "bread"에 맞는 색인 항목을 모델 종류 조건 없이 전부 찾아 번호만 모은다.
+3. 그 번호를 빵 페이지에 대조한다. 모은 번호에 이미지의 39가 있고 빵 페이지에도 39번(Bagel)이 있어 결과에 들어간다.
+4. 새 판은 빵 페이지의 색인 항목만 보므로 이미지 39번은 처음부터 빠진다.
+
+**두 판이 실제로 보낸 SQL** — DB 사본에서 `BreadPage.objects.live().search("bread")`를 돌려 잡았다.
+
+원본 판(2.16.3): 색인 조회에 모델 종류 조건이 없고, 다음 쿼리의 번호 목록에 이미지 번호가 섞여 있다. 결과는 `['Bagel', 'Black bread']`.
+
+```sql
+FROM "wagtailsearch_indexentry_fts" INNER JOIN "wagtailsearch_indexentry" ...
+WHERE wagtailsearch_indexentry_fts MATCH '{title body} : ("bread")'
+
+WHERE ("wagtailcore_page"."live"
+  AND "breads_breadpage"."page_ptr_id" IN (73, 68, 72, 24, 25, 26, 39, 57, 74))
+```
+
+- 24 · 25 · 26 · 39는 이미지의 번호, 68 · 72 · 73 · 74는 블로그 글, 57은 빵 페이지 Black bread다.
+- 이 가운데 빵 페이지로 존재하는 번호는 39(Bagel)와 57뿐이다.
+
+새 판(8.1): 같은 조회에 모델 종류 조건이 붙는다(18 = 빵 페이지). 결과는 `['Black bread']`.
+
+```sql
+WHERE (wagtailsearch_indexentry_fts MATCH '{title body} : ("bread")'
+  AND U1."content_type_id" IN (18))
+```
+
+**반증 실험** — 원본 판, DB 사본에서 이미지 39번의 제목만 바꾸고 색인을 다시 만들었다. Bagel 페이지는 건드리지 않았다.
+
+| 이미지 39번의 제목 | 원본 판의 결과 | 새 판의 결과 |
+|---|---|---|
+| Rye Bread (그대로) | Bagel, Black bread | Black bread |
+| Rye Loaf (바꿈) | Black bread | Black bread |
+| Rye Bread (되돌림) | Bagel, Black bread | Black bread |
+
+Bagel이 나오던 이유는 페이지의 내용이 아니라 이미지의 제목이다.
+
+**확인하지 못한 것 (「추측」)**
+
+- 운영 환경에서도 같았는지. 이 결함은 SQLite 백엔드의 것이고 배포 설정은 Elasticsearch를 쓴다. 그쪽은 돌려 보지 못했다.
+- 상위 프로젝트(Wagtail)의 어느 판에서 고쳐졌는지. 이슈를 한 번 검색했지만 이 결함을 다룬 것을 찾지 못했다.
+
+**실험이 남긴 것:** 실험은 `..\backup\`에 만든 DB 사본에서 했고 사본은 지웠다. 실제 DB와 원본 가상환경은 바꾸지 않았다.
+
 ### 판단에 필요한 사실
 
 - `notes/keep.md`의 기능은 「검색하면 **맞는** 글 · 빵 · 매장이 나온다」다. Bagel은 "bread"에 맞는 빵이 아니므로, 새 판의 결과가 이 문장에 더 가깝다.
