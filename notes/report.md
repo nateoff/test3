@@ -80,12 +80,17 @@
 | 태그 | 13 | 13 | 아니다 | 아니다 |
 | 보낸 문의 | 1 (2019-02-15) | 1 (같은 행) | 아니다 | 아니다 |
 | 관리자 계정 | 1 | 1 | 아니다 | 아니다 |
-| 검색 기록 | 3건 (chocolate · london · circus) | 1건 (bread, 2026-12-10) | **달라졌다** | 아니다 — 관리자 화면의 검색 기록에만 보인다 |
+| 검색 기록 | 3건 (chocolate · london · circus) | 4건 (원본의 3건 + bread, 2026-12-10) | 1건 늘었다 | 아니다 — 관리자 화면의 검색 기록에만 보인다 |
 | 이미지 변환본 | 15 | 29 | 달라졌다 | 아니다 — 화면을 그리며 다시 만드는 캐시다 |
 
-- **검색 기록 3건이 없어졌다.** 원본의 표 `wagtailsearch_query` · `wagtailsearch_querydailyhits`가 올리는 동안 없어졌고, 새 표 `wagtailsearchpromotions_query`에는 옮겨지지 않았다. 지금 들어 있는 1건은 오늘 새 판 서버에서 "bread"를 검색해 생긴 것이다. `notes/gap.md`에는 이 데이터가 지워진다는 줄이 없었다. 백업에 3건이 남아 있어 다시 넣을 수 있다.
+- **검색 기록 3건은 올리는 동안 없어졌다가, 백업에서 다시 넣었다(2026-12-10).** 원본의 표 `wagtailsearch_query` · `wagtailsearch_querydailyhits`가 올리는 동안 없어졌고, 새 표 `wagtailsearchpromotions_query`에는 옮겨지지 않았다. `notes/gap.md`에는 이 데이터가 지워진다는 줄이 없었다.
+  - 다시 넣은 것: chocolate(2019-02-11, 2회) · london(2019-02-15, 1회) · circus(2019-02-24, 1회). 날짜와 횟수는 원본과 같다.
+  - 번호는 달라졌다. 원본에서는 1 · 2 · 3번이었고 지금은 2 · 3 · 4번이다. 1번 자리에 "bread"가 먼저 있었다.
+  - 늘어난 1건 "bread"는 원본에 없던 기록이다. 오늘 새 판 서버에서 검색해 생긴 것이고 지우지 않았다.
+  - 넣기 직전의 DB는 `..\backup\bakerydemodb.before-query-restore`에 있다.
+  - 근거: 새 판으로 읽은 값 `[('bread', 1), ('chocolate', 2), ('london', 1), ('circus', 1)]` · `pragma integrity_check` → `ok` · 외래 키 문제 없음 · 넣은 뒤 페이지 31 · 이미지 37.
 - 페이지 31 · 이미지 37의 모든 열 값이 같다는 것은 앞서 `tests\feature_snapshot.py db`로 양쪽을 덤프해 견줬다(문제 있는 표 0, 새 열 `latest_revision_id` · `description`만 더해짐).
-- 실제 DB는 이번 요청보다 먼저 올라가 있었다. 「빼 두었다가 다시 넣기」는 하지 않았다.
+- 실제 DB는 이번 요청보다 먼저 올라가 있었다. 올리기 전에 빼 둔 것은 없고, 위의 검색 기록만 올린 뒤에 백업에서 다시 넣었다.
 
 ## 5. 커밋
 
