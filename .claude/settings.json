@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(.\\.venv312\\Scripts\\python.exe manage.py check*)",
+      "PowerShell(.\\.venv312\\Scripts\\python.exe tests\\feature_snapshot.py compare*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)"
+    ],
+    "ask": [
+      "PowerShell(git commit*)",
+      "PowerShell(git push*)",
+      "PowerShell(.\\.venv312\\Scripts\\python.exe manage.py migrate*)",
+      "Edit(/bakerydemo/**/migrations/**)"
+    ],
+    "deny": [
+      "Edit(/tests/baseline/**)",
+      "Edit(/notes/keep.md)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git reset --hard*)"
+    ]
+  }
+}
