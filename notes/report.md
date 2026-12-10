@@ -25,7 +25,7 @@
 | 결과 | — | 7개 통과 · 1개 실패 | — | 같은 출력 → `FAILED (failures=1)` |
 | 기대값을 낸 판 | 원본 | — | — | 원본 소스 사본(`..\backup\legacy-src`)을 `.venv`로 돌려 기록 → `3.10.22 4.0.10 2.16.3` · `Ran 1 test` · `OK` |
 
-- 고정할 때 = 오늘 테스트를 만든 때다. 테스트와 기대값은 아직 커밋 전이라, 그 뒤로 바뀌지 않았다는 것은 이 세션에서 고치지 않았다는 사실에만 기댄다.
+- 고정할 때 = 오늘 테스트를 만든 때다. 테스트와 기대값은 커밋 `cece39b`에 들어 있고, 그 뒤로 바뀌지 않았다(`git diff --stat cece39b HEAD -- tests` → 출력 없음).
 - 테스트는 새 판에서만 돌렸다. 기대값을 원본 판에서 같은 읽는 도구로 기록했으므로 원본 판에서는 8개 모두 맞는다고 보지만, 원본 판에서 `test_features.py`를 직접 돌리지는 않았다(「추측」).
 
 ## 3. 화면 — keep.md 의 줄마다
@@ -96,13 +96,16 @@
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
-| 지금 브랜치 · 마지막 커밋 | `upgrade-wagtail-8.1` · `c15de42` (원격과 같음) | `git log --oneline -1` · `git status -sb` |
-| 원본에서 바뀐 파일 (커밋된 것) | 49개 | `git diff --name-only legacy-start HEAD` |
-| 커밋되지 않은 것 | 고친 것 4: `.claude/settings.json` · `CLAUDE.md` · `harness/CONTRACT.md` · `notes/problems.md` / 새 것: `notes/decisions.md` · `notes/report.md` · `tests/__init__.py` · `tests/observe.py` · `tests/test_features.py` · `tests/expected/` 8개 | `git status --short` |
+| 지금 브랜치 · 마지막 커밋 | `upgrade-wagtail-8.1` · `4d9b318` (원격과 같음). 이 절을 고친 커밋이 그 뒤에 하나 더 붙는다 | `git log --oneline -1` · `git status -sb` → `## upgrade-wagtail-8.1...origin/upgrade-wagtail-8.1` |
+| 테스트와 기대값을 고정한 커밋 | `cece39b` (테스트 3개 · 기대값 8개 · `tests/__init__.py`, 추적되는 `tests/` 파일 12개) | `git ls-files tests` |
+| 고정한 뒤 테스트와 기대값이 바뀌었나 | 아니다 | `git diff --stat cece39b HEAD -- tests` → 출력 없음 |
+| 원본에서 바뀐 파일 (커밋된 것) | 63개 | `git diff --name-only legacy-start HEAD` |
+| 커밋되지 않은 것 | 없다 (이 절을 고치기 직전 기준) | `git status --short` → 출력 없음 |
 | 셋업 파일이 추적되는가 | 0개 | `git ls-files`에서 `.venv` · `.tools` · `bakerydemodb` · `.env` · `settings.local.json` · `__pycache__`를 찾은 결과 |
 | git이 무시하는 것 | `.venv312` · `bakerydemodb` · `.claude/settings.local.json` | `git check-ignore -v` → `.gitignore:23`, `:15`, `:26` |
 
-- 테스트와 기대값이 아직 커밋 전이다. 커밋하기 전까지는 바뀌어도 git에 보이지 않는다.
+- 테스트와 기대값은 `cece39b`에 커밋되어 있다. 그 뒤로 바뀌면 `git diff cece39b -- tests`에 보인다. 태그는 달지 않았다.
+- 실제 DB `bakerydemodb`는 git이 무시하므로 커밋에 들어가지 않는다. 검색 기록을 다시 넣은 것도 커밋에는 보이지 않는다.
 
 ## 확인하지 못한 줄 — 직접 볼 방법
 
@@ -117,5 +120,5 @@
 ## 사람이 판단할 것
 
 1. 검색 "bread"에서 Bagel이 빠지는 차이를 받아들일지 (`notes/decisions.md` 1번).
-2. 없어진 검색 기록 3건을 백업에서 다시 넣을지.
+2. 검색 기록 3건은 백업에서 다시 넣었다(「4. 데이터」). 남은 것은 원본에 없던 "bread" 1건을 지워 원본과 똑같이 맞출지다.
 3. 매장 테스트에 경계 시각을 더할지 (기대값을 원본 판에서 한 번 더 기록해야 한다).
