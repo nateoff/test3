@@ -3,7 +3,7 @@
 - 결론: **아직 아니다. 한 줄이 남았다.** 판 · 화면 · 데이터는 왔고, 기능 중심 테스트 8개 중 1개(검색 "bread"의 Bagel)가 실패한다. 받아들일지는 사람이 정한다.
 - 확인만 했다. 고친 것은 없다. 확인한 날: 2026-12-10.
 - 원본 = 태그 `legacy-start`와 가상환경 `.venv`. 지금 = 브랜치 `upgrade-wagtail-8.1`의 작업 폴더와 `.venv312`.
-- `notes/request.md`는 저장소에 없어서 `notes/keep.md`를 기준으로 봤다.
+- 기준은 요청 `notes/request.md`와 지킬 기능 체크리스트 `notes/keep.md`다. 유지할 기능 여덟 줄은 두 파일이 같다.
 - 명령은 `bakerydemo` 폴더에서 PowerShell로 실행했다.
 
 ## 1. 판

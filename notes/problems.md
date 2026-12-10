@@ -3,7 +3,7 @@
 - `notes/gap.md`의 24줄 가운데 올리기를 막는 줄(1~11번)과 `notes/keep.md`의 기능을 깨뜨릴 수 있는 줄만 문제로 올렸다. 번호는 `gap.md`의 번호다. 뺀 줄은 맨 아래 「올리지 않은 줄」에 있다.
 - 초안이다. 무엇을 문제로 올릴지는 사람이 고른다.
 - 근거의 파일:줄은 2022년 원본인 `legacy-start` 태그 기준이다(`git show legacy-start:<파일>`).
-- `notes/request.md`는 저장소에 없어서 참고하지 못했다. 요청의 내용은 `notes/keep.md`에 옮겨진 것으로 보고 썼다.
+- 요청은 `notes/request.md`에 있다. 유지할 기능 여덟 줄은 `notes/keep.md`와 같고, `keep.md` 쪽에 구체적인 값(메뉴 이름, 페이지 · 이미지 수)이 더 적혀 있다.
 - 확인 방법은 `bakerydemo` 폴더에서 PowerShell로 치는 명령이다. 새 판의 가상환경은 `.venv312`다.
 
 ## 확인에 쓰는 공통 명령

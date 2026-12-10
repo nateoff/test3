@@ -1,7 +1,7 @@
 # 검증 기준 — bakerydemo를 Wagtail 8.1 · Django 6 · Python 3.12로 올린다
 
 - 검증 기준 = 올리기 전후에 바뀌면 안 되는 기능과, 「됐다」고 볼 조건의 목록이다.
-- 요청: `notes/request.md`(저장소에 없다 — 아래는 `notes/keep.md`에 옮겨진 내용으로 썼다) · 지킬 기능 체크리스트: `notes/keep.md` · 문제 기록: `notes/problems.md` · 판단: `notes/decisions.md`
+- 요청: `notes/request.md` · 지킬 기능 체크리스트: `notes/keep.md` · 문제 기록: `notes/problems.md` · 판단: `notes/decisions.md`
 - 테스트가 「맞다」고 볼 값은 **2022년 원본이 실제로 낸 출력**이다(`tests/expected/`). 옳은 동작이 아니라 지금 동작을 지킨다. 원본의 버그도 지키고 표시만 한다.
 - 뒤쪽 「하네스 점검」은 점검 결과만 적는다. 구멍은 고치지 않았다.
 
